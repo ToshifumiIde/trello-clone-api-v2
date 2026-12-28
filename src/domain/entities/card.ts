@@ -4,9 +4,10 @@ import {
   Entity,
   ManyToOne,
   PrimaryGeneratedColumn,
+  type Relation,
   UpdateDateColumn,
 } from "typeorm";
-import { List } from "./list.entity.ts";
+import { List } from "./list.ts";
 
 @Entity()
 export class Card {
@@ -32,7 +33,7 @@ export class Card {
   listId!: number;
 
   @ManyToOne(() => List, (list) => list.cards, { onDelete: "CASCADE" })
-  list!: List;
+  list!: Relation<List>;
 
   @CreateDateColumn()
   readonly createdAt?: Date;

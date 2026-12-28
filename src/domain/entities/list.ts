@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { Card } from "./card.entity.ts";
+import { Card } from "./card.ts";
 
 @Entity()
 export class List {
@@ -21,7 +21,7 @@ export class List {
 
   @OneToMany(() => Card, (card) => card.list, { cascade: true })
   cards?: Card[];
-  
+
   @CreateDateColumn()
   readonly createdAt?: Date;
 
