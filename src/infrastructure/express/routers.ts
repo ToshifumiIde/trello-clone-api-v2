@@ -1,11 +1,36 @@
-import { Router, Request, Response } from "express";
+import { Router, type Request, type Response } from "express";
+import { ListEntity } from "../typeorm/entities/ListEntity.ts";
+import { CardEntity } from "../typeorm/entities/CardEntity.ts";
+import { TypeOrmListRepository } from "../typeorm/TypeOrmListRepository.ts";
+import { ListListsUseCase } from "../../useCase/list/ListListsUseCase.ts";
 import { ListController } from "../../interfaceAdapter/controller/ListController.ts";
 import { CardController } from "../../interfaceAdapter/controller/CardController.ts";
+import { AppDataSource } from "../../datasource.ts";
+import { CreateListUseCase } from "../../useCase/list/CreateListUseCase.ts";
+import { DeleteListUseCase } from "../../useCase/list/DeleteListUseCase.ts";
+
+// Repository - TypeORMのAppDataSourceの実体をここで渡している
+const listRepository = new TypeOrmListRepository(
+  AppDataSource.getRepository(ListEntity),
+);
+// const cardRepository = new TypeOrmCardRepository(
+//   AppDataSource.getRepository(CardEntity),
+// );
+
+// UseCase - UseCase側ではdomain/repository/xxxRepositoryのInterfaceにのみ依存させている
+const listListsUseCase = new ListListsUseCase(listRepository);
+const createListUseCase = new CreateListUseCase(listRepository);
+const deleteListUseCase = new DeleteListUseCase(listRepository);
+
+// Controller
+const listController = new ListController(
+  listListsUseCase,
+  createListUseCase,
+  deleteListUseCase,
+);
+const cardController = new CardController();
 
 const router = Router();
-
-const listController = new ListController();
-const cardController = new CardController();
 
 router.get("/lists", (req: Request, res: Response) => {
   listController.listLists(req, res);
