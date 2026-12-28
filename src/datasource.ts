@@ -1,6 +1,6 @@
 import { DataSource } from "typeorm";
-import { Card } from "./entities/card.entity.ts";
-import { List } from "./entities/list.entity.ts";
+import { Card } from "./domain/entities/card.ts";
+import { List } from "./domain/entities/list.ts";
 
 export const AppDataSource = new DataSource({
   type: "better-sqlite3",
