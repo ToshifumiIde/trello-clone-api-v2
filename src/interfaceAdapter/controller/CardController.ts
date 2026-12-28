@@ -1,9 +1,9 @@
-import { Request, Response } from "express";
+import { type Request, type Response } from "express";
 import { In } from "typeorm";
-import { Card } from "../../domain/entities/card.ts";
+import { CardEntity } from "../../infrastructure/typeorm/entities/CardEntity.ts";
 import { AppDataSource } from "../../datasource.ts";
 
-const cardRepository = AppDataSource.getRepository(Card);
+const cardRepository = AppDataSource.getRepository(CardEntity);
 
 export class CardController {
   constructor() {}
@@ -31,7 +31,7 @@ export class CardController {
       const { title, listId } = req.body;
 
       // 登録するリスト内のカードのnextPositionを決定する業務ロジック
-      const maxPositionCardArray: Card[] = await cardRepository.find({
+      const maxPositionCardArray: CardEntity[] = await cardRepository.find({
         where: { listId },
         order: { position: "DESC" },
         take: 1,

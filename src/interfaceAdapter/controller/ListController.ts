@@ -1,12 +1,28 @@
-import { Request, Response } from "express";
+import { type Request, type Response } from "express";
 import { In } from "typeorm";
-import { List } from "../../domain/entities/list.ts";
+import { ListEntity } from "../../infrastructure/typeorm/entities/ListEntity.ts";
 import { AppDataSource } from "../../datasource.ts";
+import { ListListsUseCase } from "../../useCase/list/ListListsUseCase.ts";
+import { CreateListUseCase } from "../../useCase/list/CreateListUseCase.ts";
+import { DeleteListUseCase } from "../../useCase/list/DeleteListUseCase.ts";
+import { NotFoundError } from "../../domain/errors/NotFoundError.ts";
 
-const listRepository = AppDataSource.getRepository(List);
+const listRepository = AppDataSource.getRepository(ListEntity);
 
 export class ListController {
-  constructor() {}
+  private readonly listListsUseCase: ListListsUseCase;
+  private readonly createListUseCase: CreateListUseCase;
+  
+  private readonly deleteListUseCase: DeleteListUseCase;
+  constructor(
+    listListsUseCase: ListListsUseCase,
+    createListUseCase: CreateListUseCase,
+    deleteListUseCase: DeleteListUseCase,
+  ) {
+    this.listListsUseCase = listListsUseCase;
+    this.createListUseCase = createListUseCase;
+    this.deleteListUseCase = deleteListUseCase;
+  }
 
   /**
    * リスト一覧を取得する
@@ -15,9 +31,7 @@ export class ListController {
    */
   async listLists(req: Request, res: Response): Promise<void> {
     try {
-      const lists = await listRepository.find({
-        order: { position: "ASC" },
-      });
+      const lists = await this.listListsUseCase.execute();
       res.status(200).json(lists);
     } catch (error) {
       console.error("リスト取得エラー: ", error);
@@ -39,20 +53,7 @@ export class ListController {
   async createList(req: Request, res: Response): Promise<void> {
     try {
       const { title } = req.body;
-
-      const maxPositionListArray: List[] = await listRepository.find({
-        order: { position: "DESC" },
-        take: 1,
-      });
-      const maxPositionList = maxPositionListArray[0];
-      const nextPosition =
-        maxPositionList != null ? maxPositionList.position + 1 : 0;
-
-      const createdList = await listRepository.save({
-        title,
-        position: nextPosition,
-      });
-
+      const createdList = await this.createListUseCase.execute(title);
       res.status(201).json(createdList);
     } catch (error) {
       console.error("リスト作成エラー: ", error);
@@ -95,32 +96,35 @@ export class ListController {
 
   async deleteListByListId(req: Request, res: Response): Promise<void> {
     try {
-      const idParam = req.params.id;
-      if (Array.isArray(idParam) || idParam === undefined) {
-        res.status(400).json({ message: "id must be number" });
-        return;
-      }
-      const id = parseInt(idParam);
-      const existingList = await listRepository.findOne({ where: { id } });
-
-      if (!existingList) {
-        res.status(404).json({
-          status: 404,
-          title: "リソースが見つかりません。",
-          detail: `ID:${id} のリストが見つかりません。`,
-          instance: `lists/${id}`,
-          message: `ID:${id} のリストが見つかりません。`,
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({
+          status: 400,
+          title: "IDが不正です。",
+          detail: `IDには自然数を入力してください`,
+          instance: `lists/${req.params.id}`,
+          message: `IDには自然数を入力してください。`,
         });
         return;
       }
 
-      await listRepository.delete(id);
+      await this.deleteListUseCase.execute(id);
 
       res.status(200).json({
         status: 200,
         message: `ID:${id} のリストを削除しました。`,
       });
     } catch (error) {
+      if (error instanceof NotFoundError) {
+        res.status(404).json({
+          status: 404,
+          title: "リソースが見つかりません。",
+          detail: error.message,
+          instance: `lists/${req.params.id}`,
+          message: error.message,
+        });
+        return;
+      }
       console.error("リスト削除エラー: ", error);
       res.status(500).json({
         status: 500,
