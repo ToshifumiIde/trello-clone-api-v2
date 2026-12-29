@@ -8,6 +8,7 @@ import { CardController } from "../../interfaceAdapter/controller/CardController
 import { AppDataSource } from "../../datasource.ts";
 import { CreateListUseCase } from "../../useCase/list/CreateListUseCase.ts";
 import { DeleteListUseCase } from "../../useCase/list/DeleteListUseCase.ts";
+import { UpdateListUseCase } from "../../useCase/list/UpdateListUseCase.ts";
 
 // Repository - TypeORMのAppDataSourceの実体をここで渡している
 const listRepository = new TypeOrmListRepository(
@@ -21,12 +22,14 @@ const listRepository = new TypeOrmListRepository(
 const listListsUseCase = new ListListsUseCase(listRepository);
 const createListUseCase = new CreateListUseCase(listRepository);
 const deleteListUseCase = new DeleteListUseCase(listRepository);
+const updateListUseCase = new UpdateListUseCase(listRepository);
 
 // Controller
 const listController = new ListController(
   listListsUseCase,
   createListUseCase,
   deleteListUseCase,
+  updateListUseCase,
 );
 const cardController = new CardController();
 
