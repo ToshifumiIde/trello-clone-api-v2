@@ -1,5 +1,6 @@
+import { In } from "typeorm";
 import type { Repository } from "typeorm";
-import type { List } from "../../domain/entities/list.ts";
+import type { List, UpdateListInput } from "../../domain/entities/list.ts";
 import type { ListRepository } from "../../domain/repositories/ListRepository.ts";
 import type { ListEntity } from "./entities/ListEntity.ts";
 
@@ -49,11 +50,22 @@ export class TypeOrmListRepository implements ListRepository {
     return maxPositionList?.position ?? null;
   }
 
+  async findManyByIds(ids: number[]): Promise<List[]> {
+    const entities = await this.repository.findBy({
+      id: In(ids),
+    });
+    return entities.map(toDomain);
+  }
+
   async findOneById(id: number): Promise<List | null> {
     const entity = await this.repository.findOne({
       where: { id },
     });
     const domainList = entity === null ? null : toDomain(entity);
     return domainList;
+  }
+
+  async updateMany(inputs: UpdateListInput[]): Promise<void> {
+    await this.repository.save(inputs);
   }
 }
