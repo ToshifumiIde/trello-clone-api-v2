@@ -5,3 +5,9 @@ export type List = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+export type UpdateListInput = {
+  id: number;
+  title?: string;
+  position?: number;
+};
