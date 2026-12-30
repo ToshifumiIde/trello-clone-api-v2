@@ -11,6 +11,7 @@ import { UpdateListUseCase } from "../../useCase/list/UpdateListUseCase.ts";
 import { ListCardUseCase } from "../../useCase/card/ListCardUseCase.ts";
 import { CreateCardUseCase } from "../../useCase/card/CreateCardUseCase.ts";
 import { DeleteCardUseCase } from "../../useCase/card/DeleteCardUseCase.ts";
+import { UpdateCardUseCase } from "../../useCase/card/UpdateCardUseCase.ts";
 import { ListController } from "../../interfaceAdapter/controller/ListController.ts";
 import { CardController } from "../../interfaceAdapter/controller/CardController.ts";
 
@@ -31,6 +32,7 @@ const updateListUseCase = new UpdateListUseCase(listRepository);
 const listCardUseCase = new ListCardUseCase(cardRepository);
 const createCardUseCase = new CreateCardUseCase(cardRepository, listRepository);
 const deleteCardUseCase = new DeleteCardUseCase(cardRepository);
+const updateCardUseCase = new UpdateCardUseCase(cardRepository, listRepository);
 
 // Controller
 const listController = new ListController(
@@ -44,6 +46,7 @@ const cardController = new CardController(
   listCardUseCase,
   createCardUseCase,
   deleteCardUseCase,
+  updateCardUseCase,
 );
 
 // Router
