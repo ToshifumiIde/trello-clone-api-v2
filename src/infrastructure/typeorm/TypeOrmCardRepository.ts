@@ -1,4 +1,5 @@
-import type { Card } from "../../domain/entities/card.ts";
+import { In } from "typeorm";
+import type { Card, UpdateCardInput } from "../../domain/entities/card.ts";
 import type { Repository } from "typeorm";
 import type { CardRepository } from "../../domain/repositories/CardRepository.ts";
 import type { CardEntity } from "./entities/CardEntity.ts";
@@ -33,6 +34,13 @@ export class TypeOrmCardRepository implements CardRepository {
     return entities.map(toDomain);
   }
 
+  async findManyByIds(ids: number[]): Promise<Card[]> {
+    const entities = await this.repository.findBy({
+      id: In(ids),
+    });
+    return entities.map(toDomain);
+  }
+
   async findMaxPositionByListId(listId: number): Promise<number | null> {
     const [maxPositionCard] = await this.repository.find({
       where: { listId },
@@ -62,6 +70,10 @@ export class TypeOrmCardRepository implements CardRepository {
       position: input.position,
     });
     return toDomain(entity);
+  }
+
+  async updateMany(inputs: UpdateCardInput[]): Promise<void> {
+    await this.repository.save(inputs);
   }
 
   async deleteOneById(id: number): Promise<void> {
