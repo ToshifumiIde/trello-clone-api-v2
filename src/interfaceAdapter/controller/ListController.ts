@@ -1,24 +1,24 @@
 import type { Request, Response } from "express";
 import type { UpdateListInput } from "../../domain/entities/list.ts";
 import { NotFoundError } from "../../domain/errors/NotFoundError.ts";
-import { ListListsUseCase } from "../../useCase/list/ListListsUseCase.ts";
+import { ListListUseCase } from "../../useCase/list/ListListUseCase.ts";
 import { CreateListUseCase } from "../../useCase/list/CreateListUseCase.ts";
 import { DeleteListUseCase } from "../../useCase/list/DeleteListUseCase.ts";
 import { UpdateListUseCase } from "../../useCase/list/UpdateListUseCase.ts";
 
 export class ListController {
-  private readonly listListsUseCase: ListListsUseCase;
+  private readonly listListUseCase: ListListUseCase;
   private readonly createListUseCase: CreateListUseCase;
   private readonly deleteListUseCase: DeleteListUseCase;
   private readonly updateListUseCase: UpdateListUseCase;
 
   constructor(
-    listListsUseCase: ListListsUseCase,
+    listListUseCase: ListListUseCase,
     createListUseCase: CreateListUseCase,
     deleteListUseCase: DeleteListUseCase,
     updateListUseCase: UpdateListUseCase,
   ) {
-    this.listListsUseCase = listListsUseCase;
+    this.listListUseCase = listListUseCase;
     this.createListUseCase = createListUseCase;
     this.deleteListUseCase = deleteListUseCase;
     this.updateListUseCase = updateListUseCase;
@@ -31,7 +31,7 @@ export class ListController {
    */
   async listLists(req: Request, res: Response): Promise<void> {
     try {
-      const lists = await this.listListsUseCase.execute();
+      const lists = await this.listListUseCase.execute();
       res.status(200).json(lists);
     } catch (error) {
       console.error("リスト取得エラー: ", error);
